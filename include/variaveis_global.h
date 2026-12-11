@@ -285,7 +285,6 @@ int duracao_enriquecimento = 5; // valor em ms
 unsigned long tempo_anterior_aceleracao = 0;  // Variável para armazenar o tempo anterior de leitura do sensor
 unsigned long tempo_ultima_mudanca = 0; // Tempo da última mudança significativa no TPS
 int tps_dot_porcentagem_aceleracao = 0; // % de enriquecimento (inteiro)
-int tps_dot_porcentagem_desaceleracao = 0;
 unsigned long incremento_aceleracao = 0;
 unsigned long decremento_desaceleracao = 0;
 int tps_mudanca_minima = 5; // Threshold para detectar mudanca significativa no TPS (TPS%/s)
