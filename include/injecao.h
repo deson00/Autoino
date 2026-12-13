@@ -158,19 +158,30 @@ void ligar_injetor(int i){
 // Mesma correcao de desligar_dwell: guarda pelo estado fisico (inj_acionado) e
 // limpa ele primeiro, para nao existir janela em que a varredura pede o
 // desligamento e esta funcao o ignora.
+//
+// So fecha o bico se nenhum outro evento ainda o quer aberto - agora tambem
+// com a roda no COMANDO. Antes a checagem valia so no virabrequim
+// (local_rodafonica == 2), e no comando o fim de um esguicho fechava o bico
+// no meio do seguinte sempre que o pulso passava da janela por esguicho
+// (20000/rpm ms com 6 esguichos). O bico ficava aberto so pulso - janela por
+// janela: em vez de saturar em 100%, a entrega DESABAVA quanto mais o mapa
+// pedia. Medido nos logs da ranger de 12/12 (12-1 no comando, 1 bico,
+// pareado, 6 esguichos): sonda pobre em 3-13% das amostras com pulso abaixo
+// de 0,95 da janela e em 60-78% acima de 1,0, justamente nas pisadas, onde o
+// enriquecimento de aceleracao leva o pulso a 13-15 ms em 1500-2000 rpm.
 void desligar_injetor(int i){
   if (inj_acionado[i] == true){
           inj_acionado[i] = false;
           captura_req_fuel[i] = false;
           if (modo_injecao == 1 || tipo_acionamento_injetor == 1){
-            if (local_rodafonica != 2 || !existe_outro_evento_injecao_ativo(i)) {
+            if (!existe_outro_evento_injecao_ativo(i)) {
               for (int j = 0; j < numero_injetor; j++){
                 digitalWrite(injecao_pins[j], LOW);
               }
             }
           } else {
             byte pino = indice_pino_injecao(i);
-            if (local_rodafonica != 2 || !existe_outro_evento_injecao_ativo_no_pino(i, pino)) {
+            if (!existe_outro_evento_injecao_ativo_no_pino(i, pino)) {
               digitalWrite(injecao_pins[pino], LOW);
             }
           }

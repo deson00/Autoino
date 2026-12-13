@@ -369,15 +369,21 @@ void loop(){
     atualizar_estado_partida();
     processar_agendamento_pendente(3);
     
-    if(referencia_leitura_ignicao == 1){
-      valor_referencia_busca_avanco = valor_map;   
-    }else{
+    // TPS so quando a referencia e exatamente 2; qualquer outro valor cai em
+    // MAP. Antes era o contrario (MAP so com 1), e um valor invalido virava
+    // TPS sem aviso: em 12/12 a ranger apareceu com a referencia da injecao
+    // em 0 - a tela mostrava o campo em branco e a VE passava a ser buscada
+    // pelo TPS numa tabela montada por MAP. MAP e o caso de quase todos os
+    // motores, entao e o lado seguro para um valor que ninguem escolheu.
+    if(referencia_leitura_ignicao == 2){
       valor_referencia_busca_avanco = valor_tps;
-    }
-    if(referencia_leitura_injecao == 1){
-      valor_referencia_busca_tempo_injecao = valor_map;   
     }else{
+      valor_referencia_busca_avanco = valor_map;
+    }
+    if(referencia_leitura_injecao == 2){
       valor_referencia_busca_tempo_injecao = valor_tps;
+    }else{
+      valor_referencia_busca_tempo_injecao = valor_map;
     }
          
     bool avanco_baseado_em_tabela = false;
