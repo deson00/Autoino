@@ -689,7 +689,7 @@ void decoder_roda_fonica_padrao(){ //roda fonica padrao com quantidade de dente 
     // ser reconstruida do zero - antes o primeiro valor pos-gap era o proprio
     // intervalo do gap, deixando a referencia inflada por varios dentes.
     amostras_intervalo_validas = 0;
-    if (tipo_ignicao_sequencial == 0 && revolucoes_sincronizada >= 1) {
+    if (revolucoes_sincronizada >= 1) {
       tempo_atual_proxima_ignicao[0] = tempo_atual;
       tempo_atual_proxima_injecao[0] = tempo_atual;
       // So captura o tick de referencia aqui (barato) - o calculo pesado
@@ -825,7 +825,7 @@ void decoder_sem_falha() {
 
   // Espera dois intervalos medidos antes de agendar: com um so, tempo_cada_grau
   // ainda nao passou pelo filtro e o angulo sairia errado.
-  if (revolucoes_sincronizada >= 2 && tipo_ignicao_sequencial == 0) {
+  if (revolucoes_sincronizada >= 2) {
     tempo_atual_proxima_ignicao[0] = tempo_atual;
     tempo_atual_proxima_injecao[0] = tempo_atual;
 #if SENSOR_ROTACAO_ICP1

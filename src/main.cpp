@@ -491,7 +491,6 @@ void loop(){
           
           // tempo_atual = micros();
              
-// if(local_rodafonica == 2 && tipo_ignicao_sequencial == 0 ){ // 2 para virabrequinho e 1 para comando, sequencial 1 e semi 0
 // for (int i = 0; i < qtd_cilindro; i++)
 // {
 //   if (grau_pms <= 120) {

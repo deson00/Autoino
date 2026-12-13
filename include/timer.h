@@ -471,7 +471,7 @@ static void rearmar_ignicoes_adiante() {
 		return;
 	}
 
-	if (tipo_ignicao_sequencial != 0 || revolucoes_sincronizada < 1 || status_corte != 0 || tempo_cada_grau == 0) {
+	if (revolucoes_sincronizada < 1 || status_corte != 0 || tempo_cada_grau == 0) {
 		ignicao_regime_adiantado = 0;
 		return;
 	}
@@ -578,7 +578,7 @@ static inline void recalcular_injecao_canal_por_dente(int i, uint32_t tick_atual
 
 
 void atualizar_agendamentos_ignicao_por_dente() {
-	if (tipo_ignicao_sequencial != 0 || revolucoes_sincronizada < 1 ||
+	if (revolucoes_sincronizada < 1 ||
 	    (local_rodafonica != 1 && local_rodafonica != 2) || tempo_cada_grau == 0) {
 		return;
 	}
@@ -1143,7 +1143,7 @@ void refinar_centelha_no_dente() {
 	// tempo_cada_grau nunca e zero aqui: o chamador acabou de atualiza-lo com um
 	// valor valido. Corte de giro so impede LIGAR a bobina; uma que ja esta
 	// carregando ou agendada continua valendo ser refinada.
-	if (tipo_ignicao_sequencial != 0 || revolucoes_sincronizada < 1 || agendador_em_execucao) {
+	if (revolucoes_sincronizada < 1 || agendador_em_execucao) {
 		return;
 	}
 
@@ -1277,7 +1277,7 @@ static void __attribute__((noinline)) replanejar_timer1(bool a_primeiro) {
 }
 
 void agendar_eventos_motor_timer1() {
-	if (tipo_ignicao_sequencial != 0 || revolucoes_sincronizada < 1) {
+	if (revolucoes_sincronizada < 1) {
 		limpar_agendamentos_timer1();
 		return;
 	}
