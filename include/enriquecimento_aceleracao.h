@@ -2,12 +2,9 @@
 // antes: (delta de TPS) / (intervalo em segundos) vira (delta * 1000) /
 // (intervalo em ms), sem ponto flutuante.
 
-// ACELERACAO_SIMPLES (so nas Nano, pelo platformio.ini): mantem o
-// comportamento antigo, em que cada disparo recalcula o enriquecimento e
-// qualquer queda acima da mudanca minima o cancela. A retencao abaixo custa
-// ~70 bytes de flash e a Nano tinha 18 livres - mesma situacao da telemetria
-// V3 (TELEMETRIA_SEM_V3). Quando sobrar flash na Nano, basta tirar a flag.
-#if !ACELERACAO_SIMPLES
+// A retencao abaixo (fica com o maior e so cancela com o pe saindo) vale em
+// todas as placas desde 12/12. Ate entao a Nano compilava a versao antiga
+// (ACELERACAO_SIMPLES) por falta de flash.
 // Quanto o TPS precisa cair, em pontos percentuais abaixo do pico da pisada,
 // para o enriquecimento ser cancelado. Antes qualquer queda acima da mudanca
 // minima (3% em 100 ms, com o padrao de 30 %/s) zerava o enriquecimento - o pe
@@ -17,7 +14,6 @@
 
 // Maior TPS desde que o enriquecimento atual comecou.
 static byte tps_pico_aceleracao = 0; // valor_tps ja vem limitado a 0-100
-#endif
 
 void calcula_enriquecimento_aceleracao(unsigned long tempo_pulso) {
  // Calcula a taxa de mudança do TPS (TPSDot)
@@ -43,11 +39,9 @@ void calcula_enriquecimento_aceleracao(unsigned long tempo_pulso) {
                 tps_dot = ((int32_t)(valor_tps - tps_anterior) * 1000L) / (int32_t)intervalo_tempo_aceleracao;
               }
 
-#if !ACELERACAO_SIMPLES
               if (incremento_aceleracao == 0 || valor_tps > tps_pico_aceleracao) {
                   tps_pico_aceleracao = (byte)valor_tps;
               }
-#endif
 
               // Verifica se está ocorrendo uma aceleração ou desaceleração
               if (tps_dot > tps_mudanca_minima) {
@@ -76,7 +70,6 @@ void calcula_enriquecimento_aceleracao(unsigned long tempo_pulso) {
                       tps_dot_porcentagem_aceleracao = enriquecimento_aceleracao[4];
                   }
                   unsigned long novo_incremento = (tempo_pulso * (unsigned long)tps_dot_porcentagem_aceleracao + 50UL) / 100UL;
-#if !ACELERACAO_SIMPLES
                   // Fica com o maior. Uma pisada rapida costuma terminar com
                   // um segundo degrau pequeno do pedal 100 ms depois; antes
                   // ele recalculava e trocava o enriquecimento grande pelo
@@ -84,12 +77,10 @@ void calcula_enriquecimento_aceleracao(unsigned long tempo_pulso) {
                   // quando o MAP ja estava em carga. O degrau pequeno ainda
                   // renova a duracao, que conta a partir da ultima mudanca.
                   if (novo_incremento > incremento_aceleracao)
-#endif
                   incremento_aceleracao = novo_incremento;
                   decremento_desaceleracao = 0;
                   tempo_ultima_mudanca = micros();
               } else if (tps_dot < -tps_mudanca_minima
-#if !ACELERACAO_SIMPLES
                          // Sem enriquecimento ativo, e a desaceleracao de
                          // sempre. Com ele ativo, so cancela se o pe realmente
                          // saiu (queda de QUEDA_TPS_CANCELA_ACELERACAO pontos
@@ -97,7 +88,6 @@ void calcula_enriquecimento_aceleracao(unsigned long tempo_pulso) {
                          // enriquecimento segue ate acabar a duracao.
                          && (incremento_aceleracao == 0 ||
                              valor_tps + QUEDA_TPS_CANCELA_ACELERACAO <= tps_pico_aceleracao)
-#endif
                          ) {
                   incremento_aceleracao = 0;
                   // Usa o valor configurado na tela ("Enriquecimento na

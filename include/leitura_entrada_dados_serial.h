@@ -290,6 +290,7 @@ void leitura_entrada_dados_serial()
             qtd_cilindro = MAX_EVENTOS_AGENDAMENTO;
           }
           grau_entre_cada_cilindro = calcular_grau_entre_cada_cilindro();
+          if (qtd_dente) grau_cada_dente = 360 / qtd_dente;
           if (!usar_offset_personalizado) preencher_offset_evento_uniforme();
           resetar_estado_agendamento_motor();
           gravar_dados_eeprom_configuracao_inicial();

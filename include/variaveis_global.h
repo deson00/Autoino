@@ -1,8 +1,10 @@
 byte tipo_ignicao = 1;//1 roda fonica e 2 distribuidor
-byte qtd_dente = 12; //60 
+#define QTD_DENTE_PADRAO 12
+#define QTD_CILINDRO_PADRAO 4
+byte qtd_dente = QTD_DENTE_PADRAO; //60 
 byte qtd_dente_faltante = 1; //2
 byte local_rodafonica = 2; // 2 para virabrequinho e 1 para comando
-byte qtd_cilindro = 4; // Removido calculo magico. Default absoluto agora é 4 cilindros.
+byte qtd_cilindro = QTD_CILINDRO_PADRAO; // Removido calculo magico. Default absoluto agora é 4 cilindros.
 byte tipo_motor = 4;// 4 - motor 4 tempo, 2 - motor 2 tempo
 int grau_pms = 60;
 volatile unsigned long dwell_bobina = 3000;
@@ -34,7 +36,7 @@ static inline unsigned int normalizar_dwell_us(long valor) {
 volatile unsigned int qtd_voltas = 0;
 // int, nao byte: com um unico dente no volante (moto) o valor e 360 e um byte
 // truncaria para 104. Mesma classe do bug de grau_entre_cada_cilindro.
-int grau_cada_dente = 360 / qtd_dente;
+int grau_cada_dente = 360 / QTD_DENTE_PADRAO;
 byte grau_avanco = 0;
 byte grau_avanco_partida = 1; // avanço definido apenas na partida
 // Com sensor no virabrequinho, o ciclo completo de combustao dura 720 graus
@@ -56,7 +58,7 @@ byte grau_avanco_partida = 1; // avanço definido apenas na partida
 // 6 eventos de injecao; baixar para 4 devolveria 184 e quebraria esse motor.
 #define MAX_EVENTOS_AGENDAMENTO 8
 
-int grau_entre_cada_cilindro = (local_rodafonica == 2) ? ((tipo_motor == 2 ? 360 : 720) / qtd_cilindro) : (360 / qtd_cilindro);
+int grau_entre_cada_cilindro = 720 / QTD_CILINDRO_PADRAO;
 
 // Angulo de cada evento em relacao ao evento 0, em graus do SENSOR - 360 numa
 // roda de virabrequim, 360 de comando que valem 720 de virabrequim. Nessa
